@@ -75,7 +75,7 @@ Hold the calculator sideways, rotated 90° clockwise, so the 2nd/alpha column is
 | 2nd / alpha | R2 / R1 |
 | ln / sto→ | L1 / L2 |
 | math / x² | Options / Share |
-| x⁻¹ / sin | PS button / touchpad click |
+| x⁻¹ / sin | Touchpad click / PS button |
 | y=, window, zoom, trace, graph | How far the sticks and triggers move: 100%, 80%, 60%, 40% or 20% |
 
 ### Logitech F310 controller

@@ -72,8 +72,8 @@ void orchid_read_controller_state(orchid_controller_state_t* state) {
   state->right_trigger = kb_IsDown(kb_Key2nd);
   state->right_bumper = kb_IsDown(kb_KeyAlpha);
   state->start = kb_IsDown(kb_KeyMath);
-  state->home = kb_IsDown(kb_KeyRecip);
-  state->touchpad = kb_IsDown(kb_KeySin);
+  state->touchpad = kb_IsDown(kb_KeyRecip);
+  state->home = kb_IsDown(kb_KeySin);
   state->select = kb_IsDown(kb_KeySquare);
   state->left_bumper = kb_IsDown(kb_KeyLn);
   state->left_trigger = kb_IsDown(kb_KeySto);
