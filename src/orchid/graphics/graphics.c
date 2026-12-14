@@ -1,8 +1,11 @@
 #include <orchid/graphics/graphics.h>
 #include <orchid/macros.h>
+#include <orchid/fatal_error.h>
 #include <gfx/gfx.h>
 #include <graphx.h>
+#include <compression.h>
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
@@ -322,8 +325,21 @@ static void draw_controller_axis_intensity_bar(uint8_t intensity, bool blit) {
                       blit);
 }
 
+// The calculator keys sprite is stored compressed (see convimg.yaml). It is decompressed into the heap
+// the first time it is drawn and kept for the rest of the program.
+static gfx_sprite_t* get_calculator_keys_sprite(void) {
+  static gfx_sprite_t* s_sprite = NULL;
+  if (!s_sprite) {
+    s_sprite = malloc(sprite_calculator_keys_size);
+    if (!s_sprite)
+      orchid_fatal_error("Out of memory decompressing\nthe calculator keys sprite");
+    zx0_Decompress(s_sprite, sprite_calculator_keys_compressed);
+  }
+  return s_sprite;
+}
+
 static void draw_common_controller_button_assignments(void) {
-  gfx_Sprite_NoClip(sprite_calculator_keys, 105, 12);
+  gfx_Sprite_NoClip(get_calculator_keys_sprite(), 105, 12);
 
   gfx_SetColor(COLOR_RED);
   gfx_SetTextFGColor(COLOR_BLACK);

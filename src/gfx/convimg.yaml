@@ -19,9 +19,16 @@ converts:
     images:
       - sprite_ds4_controller_button_group.png
       - sprite_xbox_controller_button_group.png
-      - sprite_calculator_keys.png
       - sprite_ps_logo.png
       - sprite_xbox_logo.png
+
+  # Large sprites, stored zx0-compressed to keep the program small. Decompress before drawing.
+  - name: sprites_compressed
+    palette: global_palette
+    transparent-color-index: 1
+    compress: zx0
+    images:
+      - sprite_calculator_keys.png
 
 outputs:
   - type: c
@@ -30,3 +37,4 @@ outputs:
       - global_palette
     converts:
       - sprites
+      - sprites_compressed

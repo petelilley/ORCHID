@@ -70,6 +70,8 @@ static const uint8_t s_num_strings = sizeof(s_strings) / sizeof(*s_strings);
 // Offsets of the fields filled in by orchid_hid_init().
 #define HID_W_DESCRIPTOR_LENGTH_OFFSET (HID_DESCRIPTOR_OFFSET + 7)
 #define ENDPOINT_W_MAX_PACKET_SIZE_OFFSET (ENDPOINT_DESCRIPTOR_OFFSET + 4)
+#define INTERFACE_B_INTERFACE_SUB_CLASS_OFFSET (CONFIGURATION_DESCRIPTOR_SIZE + 6)
+#define INTERFACE_B_INTERFACE_PROTOCOL_OFFSET (CONFIGURATION_DESCRIPTOR_SIZE + 7)
 
 static uint8_t s_configuration1[CONFIGURATION_TOTAL_SIZE] = {
     // Configuration descriptor
@@ -90,8 +92,8 @@ static uint8_t s_configuration1[CONFIGURATION_TOTAL_SIZE] = {
     0,                                 // bAlternateSetting
     1,                                 // bNumEndpoints
     USB_HID_CLASS,                     // bInterfaceClass
-    1,                                 // bInterfaceSubClass
-    1,                                 // bInterfaceProtocol
+    0,                                 // bInterfaceSubClass: set by orchid_hid_init()
+    0,                                 // bInterfaceProtocol: set by orchid_hid_init()
     0,                                 // iInterface
 
     // HID descriptor
@@ -210,21 +212,78 @@ static void reset_connection_state(void) {
   s_has_pending_report = false;
 }
 
-// Answers a descriptor request on the default control endpoint. Returns USB_IGNORE on success, which
-// tells the library the request was answered here and must not also be handled automatically.
-static usb_error_t send_descriptor(const usb_control_setup_t* setup, void* data, uint16_t length) {
+static usb_endpoint_t get_control_endpoint(void) {
   usb_device_t host = usb_FindDevice(NULL, NULL, USB_SKIP_HUBS);
-  if (!host)
-    return USB_ERROR_NO_DEVICE;
+  return host ? usb_GetDeviceEndpoint(host, 0) : NULL;
+}
 
-  usb_endpoint_t control_endpoint = usb_GetDeviceEndpoint(host, 0);
+// Answers a request with data on the default control endpoint. Returns USB_IGNORE on success, which
+// tells the library the request was answered here and must not also be handled automatically.
+static usb_error_t send_control_data(const usb_control_setup_t* setup, const void* data, uint16_t length) {
+  usb_endpoint_t control_endpoint = get_control_endpoint();
   if (!control_endpoint)
-    return USB_ERROR_SYSTEM;
+    return USB_ERROR_NO_DEVICE;
 
   // Never send more than the host asked for.
   usb_error_t result =
-      usb_ScheduleTransfer(control_endpoint, data, MIN(length, setup->wLength), NULL, NULL);
+      usb_ScheduleTransfer(control_endpoint, (void*)data, MIN(length, setup->wLength), NULL, NULL);
   return (result == USB_SUCCESS) ? USB_IGNORE : result;
+}
+
+// Receives (and discards) the data of a host-to-device request, e.g. a DualShock 4 output report
+// setting rumble or the light bar, which ORCHID doesn't support. Accepting it keeps drivers from
+// seeing errors.
+static usb_error_t receive_control_data(const usb_control_setup_t* setup) {
+  static uint8_t s_buffer[64];
+  if (setup->wLength > sizeof(s_buffer))
+    return USB_SUCCESS;  // Too large: let the library reject it.
+
+  usb_endpoint_t control_endpoint = get_control_endpoint();
+  if (!control_endpoint)
+    return USB_ERROR_NO_DEVICE;
+
+  usb_error_t result = usb_ScheduleControlTransfer(control_endpoint, setup, s_buffer, NULL, NULL);
+  return (result == USB_SUCCESS) ? USB_IGNORE : result;
+}
+
+// HID class requests (HID 1.11 section 7.2), on interface 0.
+#define HID_REQUEST_TYPE_GET (USB_DEVICE_TO_HOST | USB_CLASS_REQUEST | USB_RECIPIENT_INTERFACE)
+#define HID_REQUEST_TYPE_SET (USB_CLASS_REQUEST | USB_RECIPIENT_INTERFACE)
+#define HID_GET_REPORT 0x01
+#define HID_SET_REPORT 0x09
+#define HID_REPORT_TYPE_FEATURE 0x03
+
+static bool is_get_feature_report_request(const usb_control_setup_t* setup) {
+  return setup->bmRequestType == HID_REQUEST_TYPE_GET && setup->bRequest == HID_GET_REPORT &&
+         (setup->wValue >> 8) == HID_REPORT_TYPE_FEATURE && setup->wIndex == 0;
+}
+
+static bool is_set_report_request(const usb_control_setup_t* setup) {
+  return setup->bmRequestType == HID_REQUEST_TYPE_SET && setup->bRequest == HID_SET_REPORT &&
+         setup->wIndex == 0;
+}
+
+// Feature reports a device type answers GET_REPORT with. Returns false if it has none for the ID.
+static bool get_feature_report(uint8_t report_id, const uint8_t** data, uint16_t* length) {
+  if (s_device_type != ORCHID_DUALSHOCK4_CONTROLLER)
+    return false;
+
+  switch (report_id) {
+    case 0x02:
+      *data = orchid_dualshock4_feature_report_calibration;
+      *length = sizeof(orchid_dualshock4_feature_report_calibration);
+      return true;
+    case 0x12:
+      *data = orchid_dualshock4_feature_report_pairing_info;
+      *length = sizeof(orchid_dualshock4_feature_report_pairing_info);
+      return true;
+    case 0xA3:
+      *data = orchid_dualshock4_feature_report_firmware_info;
+      *length = sizeof(orchid_dualshock4_feature_report_firmware_info);
+      return true;
+    default:
+      return false;
+  }
 }
 
 static usb_error_t handle_usb_event(usb_event_t event, void* eventData, usb_callback_data_t* callback_data) {
@@ -234,12 +293,21 @@ static usb_error_t handle_usb_event(usb_event_t event, void* eventData, usb_call
     case USB_DEFAULT_SETUP_EVENT: {
       const usb_control_setup_t* setup = (const usb_control_setup_t*)eventData;
       if (is_get_descriptor_report_request((usb_control_setup_t*)setup)) {
-        return send_descriptor(setup, get_report_descriptor_data(), get_report_descriptor_length());
+        return send_control_data(setup, get_report_descriptor_data(), get_report_descriptor_length());
       }
       if (is_get_descriptor_hid_request((usb_control_setup_t*)setup)) {
-        return send_descriptor(setup, &s_configuration1[HID_DESCRIPTOR_OFFSET], HID_DESCRIPTOR_SIZE);
+        return send_control_data(setup, &s_configuration1[HID_DESCRIPTOR_OFFSET], HID_DESCRIPTOR_SIZE);
       }
-      // Let the library handle all other requests.
+      if (is_get_feature_report_request(setup)) {
+        const uint8_t* data;
+        uint16_t length;
+        if (get_feature_report((uint8_t)setup->wValue, &data, &length))
+          return send_control_data(setup, data, length);
+      }
+      if (is_set_report_request(setup)) {
+        return receive_control_data(setup);
+      }
+      // Let the library handle all other requests (unsupported ones are stalled).
       return USB_SUCCESS;
     }
     case USB_HOST_CONFIGURE_EVENT: {
@@ -298,10 +366,35 @@ static void get_product_info(uint16_t* vendor_id, uint16_t* product_id, uint16_t
   }
 }
 
+// HID interface subclass and protocol (HID 1.11 section 4.2, 4.3).
+static void get_interface_type(uint8_t* sub_class, uint8_t* protocol) {
+  switch (s_device_type) {
+    case ORCHID_KEYBOARD:
+    case ORCHID_MOUSE:
+      // Boot keyboard, as before.
+      // TODO: The mouse should be protocol 2 (boot mouse).
+      *sub_class = 1;
+      *protocol = 1;
+      break;
+    case ORCHID_DUALSHOCK4_CONTROLLER:
+    case ORCHID_XBOXONE_CONTROLLER:
+    case ORCHID_BUTTONS_BOARD:
+      // No boot interface.
+      *sub_class = 0;
+      *protocol = 0;
+      break;
+  }
+}
+
 void orchid_hid_init(orchid_device_type_t device_type) {
   s_device_type = device_type;
 
   // Initialize configuration descriptor
+  uint8_t interface_sub_class, interface_protocol;
+  get_interface_type(&interface_sub_class, &interface_protocol);
+  s_configuration1[INTERFACE_B_INTERFACE_SUB_CLASS_OFFSET] = interface_sub_class;
+  s_configuration1[INTERFACE_B_INTERFACE_PROTOCOL_OFFSET] = interface_protocol;
+
   uint16_t report_descriptor_length = get_report_descriptor_length();
   s_configuration1[HID_W_DESCRIPTOR_LENGTH_OFFSET] = LO(report_descriptor_length);
   s_configuration1[HID_W_DESCRIPTOR_LENGTH_OFFSET + 1] = HI(report_descriptor_length);
