@@ -4,7 +4,7 @@
 #include <orchid/modes/menu_mode.h>
 #include <orchid/modes/keyboard_mouse_mode.h>
 #include <orchid/modes/dualshock4_controller_mode.h>
-#include <orchid/modes/xboxone_controller_mode.h>
+#include <orchid/modes/f310_controller_mode.h>
 #include <orchid/modes/buttons_board_mode.h>
 
 #include <keypadc.h>
@@ -50,8 +50,8 @@ int main(void) {
         case ORCHID_DUALSHOCK4_CONTROLLER:
           orchid_process_dualshock4_controller_mode(were_keys_changed);
           break;
-        case ORCHID_XBOXONE_CONTROLLER:
-          orchid_process_xboxone_controller_mode(were_keys_changed);
+        case ORCHID_F310_CONTROLLER:
+          orchid_process_f310_controller_mode(were_keys_changed);
           break;
         case ORCHID_BUTTONS_BOARD:
           orchid_process_buttons_board_mode(were_keys_changed);

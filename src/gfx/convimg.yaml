@@ -20,7 +20,6 @@ converts:
       - sprite_ds4_controller_button_group.png
       - sprite_xbox_controller_button_group.png
       - sprite_ps_logo.png
-      - sprite_xbox_logo.png
 
   # Large sprites, stored zx0-compressed to keep the program small. Decompress before drawing.
   - name: sprites_compressed

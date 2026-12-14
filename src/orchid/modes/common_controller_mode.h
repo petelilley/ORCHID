@@ -6,7 +6,7 @@
 /**
  * Controller inputs, in the frame of a player holding the calculator rotated 90 degrees clockwise
  * (keys facing the player, the 2nd/alpha column along the top edge), as the controller screens
- * show it. Names follow the DualShock 4 / Xbox layout.
+ * show it. Names follow the DualShock 4 / Xbox-style layout.
  */
 typedef struct orchid_controller_state {
   // -1, 0 or +1. x: -1 is left; y: -1 is up.
@@ -25,7 +25,7 @@ typedef struct orchid_controller_state {
 
   bool select;    // Share / Back
   bool start;     // Options / Start
-  bool home;      // PS / Xbox
+  bool home;      // PS
   bool touchpad;  // DualShock 4 touchpad click
 } orchid_controller_state_t;
 

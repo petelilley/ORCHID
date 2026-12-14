@@ -40,9 +40,9 @@ void orchid_graphics_draw_mouse_screen(void);
 void orchid_graphics_draw_dualshock4_controller_screen(void);
 
 /**
- * Displays the xbox one controller screen.
+ * Displays the Logitech F310 controller screen.
  */
-void orchid_graphics_draw_xboxone_controller_screen(void);
+void orchid_graphics_draw_f310_controller_screen(void);
 
 /**
  * Displays the buttons board screen.
@@ -66,7 +66,7 @@ void orchid_graphics_keyboard_screen_update_keyboard_mode(uint8_t keyboard_mode)
 void orchid_graphics_mouse_screen_update_controls(bool fast, bool left_click, bool right_click);
 
 /**
- * Updates which axis intensity tab is selected on a controller screen (dualshock4 or xbox one).
+ * Updates which axis intensity tab is selected on a controller screen (DualShock 4 or F310).
  */
 void orchid_graphics_controller_screen_update_axis_intensity(uint8_t intensity);
 

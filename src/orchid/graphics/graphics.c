@@ -147,8 +147,8 @@ static void draw_menu_item(orchid_device_type_t hovered_device, bool is_selected
     case ORCHID_DUALSHOCK4_CONTROLLER:
       text = "2: DualShock 4 Controller";
       break;
-    case ORCHID_XBOXONE_CONTROLLER:
-      text = "3: Xbox One Controller";
+    case ORCHID_F310_CONTROLLER:
+      text = "3: Logitech F310";
       break;
     case ORCHID_BUTTONS_BOARD:
       text = "4: Buttons Board";
@@ -175,7 +175,7 @@ void orchid_graphics_draw_menu_screen(void) {
   // Menu items
   draw_menu_item(ORCHID_MOUSE, true, false);
   draw_menu_item(ORCHID_DUALSHOCK4_CONTROLLER, false, false);
-  draw_menu_item(ORCHID_XBOXONE_CONTROLLER, false, false);
+  draw_menu_item(ORCHID_F310_CONTROLLER, false, false);
   draw_menu_item(ORCHID_BUTTONS_BOARD, false, false);
 
   // Credits
@@ -362,10 +362,6 @@ static void draw_common_controller_button_assignments(void) {
   draw_line_vertical(74, 96, 121);
   gfx_FillCircle(127, 96, 6);
 
-  // TOUCHPAD/XBOX
-  draw_line_horizontal(127, 79, 50);
-  gfx_FillCircle(127, 79, 6);
-
   // OPTIONS/START
   draw_line_horizontal(127, 62, 50);
   draw_line_vertical(50, 62, 9);
@@ -417,6 +413,8 @@ void orchid_graphics_draw_dualshock4_controller_screen(void) {
   gfx_SetTextBGColor(COLOR_WHITE);
 
   // TOUCHPAD/PS LOGO
+  draw_line_horizontal(127, 79, 50);
+  gfx_FillCircle(127, 79, 6);
   draw_line_horizontal(150, 79, 127);
   draw_line_vertical(50, 79, 164);
   draw_text_vertical(37, 163, "TOUCHPAD/");
@@ -446,7 +444,7 @@ void orchid_graphics_draw_dualshock4_controller_screen(void) {
   gfx_SwapDraw();
 }
 
-void orchid_graphics_draw_xboxone_controller_screen(void) {
+void orchid_graphics_draw_f310_controller_screen(void) {
   gfx_FillScreen(COLOR_WHITE);
 
   draw_common_controller_button_assignments();
@@ -454,10 +452,6 @@ void orchid_graphics_draw_xboxone_controller_screen(void) {
   gfx_SetColor(COLOR_RED);
   gfx_SetTextFGColor(COLOR_BLACK);
   gfx_SetTextBGColor(COLOR_WHITE);
-
-  // XBOX LOGO
-  draw_line_vertical(50, 79, 94);
-  gfx_Sprite_NoClip(sprite_xbox_logo, 33, 79);
 
   // BACK
   draw_text_vertical(61, 125, "BACK");
@@ -476,7 +470,7 @@ void orchid_graphics_draw_xboxone_controller_screen(void) {
     gfx_SetTextFGColor(COLOR_WHITE);
     gfx_SetTextBGColor(COLOR_BLACK);
 
-    draw_text_vertical_centered_in_region(8, 0, GFX_LCD_HEIGHT - 32, "Xbox Controller Key Map");
+    draw_text_vertical_centered_in_region(8, 0, GFX_LCD_HEIGHT - 32, "F310 Controller Key Map");
   }
 
   gfx_SwapDraw();

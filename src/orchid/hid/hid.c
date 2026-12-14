@@ -2,7 +2,7 @@
 #include <orchid/hid/keyboard_hid_report_descriptor.h>
 #include <orchid/hid/mouse_hid_report_descriptor.h>
 #include <orchid/hid/dualshock4_hid_report_descriptor.h>
-#include <orchid/hid/xboxone_model_1708_hid_report_descriptor.h>
+#include <orchid/hid/f310_hid_report_descriptor.h>
 #include <orchid/hid/buttons_board_hid_report_descriptor.h>
 #include <orchid/macros.h>
 #include <orchid/fatal_error.h>
@@ -183,8 +183,8 @@ static void* get_report_descriptor_data(void) {
       return (void*)orchid_keyboard_hid_report_descriptor;
     case ORCHID_DUALSHOCK4_CONTROLLER:
       return (void*)orchid_dualshock4_hid_report_descriptor;
-    case ORCHID_XBOXONE_CONTROLLER:
-      return (void*)orchid_xboxone_model_1708_hid_report_descriptor;
+    case ORCHID_F310_CONTROLLER:
+      return (void*)orchid_f310_hid_report_descriptor;
     case ORCHID_BUTTONS_BOARD:
       return (void*)orchid_buttons_board_hid_report_descriptor;
   }
@@ -198,8 +198,8 @@ static uint16_t get_report_descriptor_length(void) {
       return sizeof(orchid_keyboard_hid_report_descriptor);
     case ORCHID_DUALSHOCK4_CONTROLLER:
       return sizeof(orchid_dualshock4_hid_report_descriptor);
-    case ORCHID_XBOXONE_CONTROLLER:
-      return sizeof(orchid_xboxone_model_1708_hid_report_descriptor);
+    case ORCHID_F310_CONTROLLER:
+      return sizeof(orchid_f310_hid_report_descriptor);
     case ORCHID_BUTTONS_BOARD:
       return sizeof(orchid_buttons_board_hid_report_descriptor);
   }
@@ -336,8 +336,8 @@ static uint16_t get_max_packet_size(void) {
       return sizeof(orchid_keyboard_hid_report_t);
     case ORCHID_DUALSHOCK4_CONTROLLER:
       return sizeof(orchid_dualshock4_hid_report_t);
-    case ORCHID_XBOXONE_CONTROLLER:
-      return sizeof(orchid_xboxone_model_1708_hid_report_t);
+    case ORCHID_F310_CONTROLLER:
+      return sizeof(orchid_f310_hid_report_t);
     case ORCHID_BUTTONS_BOARD:
       return sizeof(orchid_buttons_board_hid_report_t);
   }
@@ -351,10 +351,10 @@ static void get_product_info(uint16_t* vendor_id, uint16_t* product_id, uint16_t
       *product_id = 0x05C4;  // Sony Computer Entertainment Wireless Controller
       *bcd_device = 0x0100;  // Version 1.00
       break;
-    case ORCHID_XBOXONE_CONTROLLER:
-      *vendor_id = 0x045E;   // Microsoft Corp.
-      *product_id = 0x02D1;  // Xbox One Controller
-      *bcd_device = 0x0101;  // Version 1.01 ??
+    case ORCHID_F310_CONTROLLER:
+      *vendor_id = 0x046D;   // Logitech, Inc.
+      *product_id = 0xC216;  // F310 Gamepad [DirectInput Mode] (same as the Dual Action)
+      *bcd_device = 0x0100;  // Version 1.00
       break;
     case ORCHID_BUTTONS_BOARD:
     case ORCHID_MOUSE:
@@ -377,7 +377,7 @@ static void get_interface_type(uint8_t* sub_class, uint8_t* protocol) {
       *protocol = 1;
       break;
     case ORCHID_DUALSHOCK4_CONTROLLER:
-    case ORCHID_XBOXONE_CONTROLLER:
+    case ORCHID_F310_CONTROLLER:
     case ORCHID_BUTTONS_BOARD:
       // No boot interface.
       *sub_class = 0;
@@ -514,10 +514,8 @@ int orchid_hid_send_dualshock4_controller_input(const orchid_dualshock4_hid_repo
                                sizeof(orchid_dualshock4_hid_report_t));
 }
 
-int orchid_hid_send_xboxone_model_1708_controller_input(
-    const orchid_xboxone_model_1708_hid_report_t* report) {
-  return orchid_hid_send_input(ORCHID_XBOXONE_CONTROLLER, (void*)report,
-                               sizeof(orchid_xboxone_model_1708_hid_report_t));
+int orchid_hid_send_f310_controller_input(const orchid_f310_hid_report_t* report) {
+  return orchid_hid_send_input(ORCHID_F310_CONTROLLER, (void*)report, sizeof(orchid_f310_hid_report_t));
 }
 
 int orchid_hid_send_buttons_board_input(const orchid_buttons_board_hid_report_t* report) {

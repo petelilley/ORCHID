@@ -12,14 +12,14 @@ Contributors: Peter Lilley and Eric Butcher
 |---|---|
 | Keyboard / Mouse | Working. Switch between the two at any time. |
 | DualShock 4 controller | Working. Appears to the computer as a Sony DualShock 4 (made for Windows), so games and Steam can recognize it. No rumble, light bar or motion sensors. |
-| Xbox One controller | Not yet implemented. |
+| Logitech F310 controller | Working. Appears to the computer as a Logitech Gamepad F310 with its switch set to D (DirectInput): a plain HID gamepad with digital triggers. |
 | Buttons Board | Not yet implemented. |
 
 ## Controls
 
 Start ORCHID and pick a device with the arrow keys and enter, or by pressing its number. Press __on__ at any time to quit.
 
-![ORCHID's menu: "Select Which Device to Simulate", listing 1: Keyboard/Mouse, 2: DualShock 4 Controller, 3: Xbox One Controller and 4: Buttons Board](images/screenshots/menu.png)
+![ORCHID's menu: "Select Which Device to Simulate", listing 1: Keyboard/Mouse, 2: DualShock 4 Controller, 3: Logitech F310 and 4: Buttons Board](images/screenshots/menu.png)
 
 ### Keyboard
 
@@ -78,11 +78,18 @@ Hold the calculator sideways, rotated 90° clockwise, so the 2nd/alpha column is
 | x⁻¹ / sin | PS button / touchpad click |
 | y=, window, zoom, trace, graph | How far the sticks and triggers move: 100%, 80%, 60%, 40% or 20% |
 
-### Xbox One controller (in progress)
+### Logitech F310 controller
 
-The Xbox One mode isn't implemented yet, but its key map screen is in place. It uses the same layout as the DualShock 4, with the Xbox names: A/B/X/Y, LB/RB/LT/RT, Back, Start and the Xbox button.
+The same layout as the DualShock 4, with the F310's names. Its triggers are buttons in DirectInput mode, so the axis intensity only changes the sticks. x⁻¹ and sin do nothing: the F310 has no matching buttons in this mode.
 
-![The Xbox One key map screen: the same calculator key layout as the DualShock 4 screen, labelled with Xbox button names](images/screenshots/xbox.png)
+| Calculator keys | Controller |
+|---|---|
+| X,T,θ,n / mode / del / stat | Y / B / A / X |
+| 2nd / alpha | RT / RB |
+| ln / sto→ | LB / LT |
+| math / x² | Start / Back |
+
+![The Logitech F310 key map screen: the same calculator key layout as the DualShock 4 screen, labelled with F310 button names](images/screenshots/f310.png)
 
 ## Building
 
@@ -114,16 +121,6 @@ You can check your OS version with 2nd, mem, **1: About**.
 ## How It Works
 
 The calculator's USB port is driven by the toolchain's usbdrvce library, with the calculator acting as a USB device. Each mode tells the computer what kind of device it is with a set of USB descriptors, the most important being the HID report descriptor, which describes the layout of the reports (packets of button and axis states) the calculator sends.
-
-Source layout:
-
-- `src/orchid/main.c` — main loop: reads the keypad and dispatches to the current mode.
-- `src/orchid/modes/` — one file per device: reads keys and builds that device's reports.
-- `src/orchid/hid/` — USB setup and report sending (`hid.c`), and a report descriptor header for each device.
-- `src/orchid/graphics/` — the screens.
-- `src/gfx/` — sprites, converted by convimg.
-
-The report descriptors are edited by hand. The USB configuration descriptor is built as a raw byte array instead of from usbdrvce's structs: this toolchain aligns 16-bit fields, which pads those structs so their sizes no longer match the descriptor sizes the USB spec requires.
 
 ## Credits
 

@@ -39,7 +39,7 @@ bool orchid_process_menu_mode(bool were_keys_changed, orchid_device_type_t* devi
     } else if (option2) {
       *device_type = ORCHID_DUALSHOCK4_CONTROLLER;
     } else if (option3) {
-      *device_type = ORCHID_XBOXONE_CONTROLLER;
+      *device_type = ORCHID_F310_CONTROLLER;
     } else if (option4) {
       *device_type = ORCHID_BUTTONS_BOARD;
     }
@@ -63,8 +63,8 @@ bool orchid_process_menu_mode(bool were_keys_changed, orchid_device_type_t* devi
       case ORCHID_DUALSHOCK4_CONTROLLER:
         orchid_graphics_draw_dualshock4_controller_screen();
         break;
-      case ORCHID_XBOXONE_CONTROLLER:
-        orchid_graphics_draw_xboxone_controller_screen();
+      case ORCHID_F310_CONTROLLER:
+        orchid_graphics_draw_f310_controller_screen();
         break;
       case ORCHID_BUTTONS_BOARD:
         orchid_graphics_draw_buttons_board_screen();
