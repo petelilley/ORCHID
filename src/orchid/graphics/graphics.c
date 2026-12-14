@@ -1,6 +1,7 @@
 #include <orchid/graphics/graphics.h>
 #include <orchid/macros.h>
 #include <orchid/fatal_error.h>
+#include <orchid/modes/buttons_board_mode.h>
 #include <gfx/gfx.h>
 #include <graphx.h>
 #include <compression.h>
@@ -476,8 +477,59 @@ void orchid_graphics_draw_f310_controller_screen(void) {
   gfx_SwapDraw();
 }
 
+#define BUTTONS_BOARD_GRID_TOP 36
+#define BUTTONS_BOARD_CELL_WIDTH 64
+#define BUTTONS_BOARD_CELL_HEIGHT 20
+
+// A key on the buttons board screen, filled in while it's pressed.
+static void draw_buttons_board_key(uint8_t index, bool is_pressed, bool blit) {
+  const orchid_buttons_board_key_t* key = &orchid_buttons_board_keys[index];
+  int x = key->column * BUTTONS_BOARD_CELL_WIDTH;
+  int y = BUTTONS_BOARD_GRID_TOP + key->row * BUTTONS_BOARD_CELL_HEIGHT;
+
+  uint8_t background_color = is_pressed ? COLOR_BLUE : COLOR_WHITE;
+  gfx_SetColor(COLOR_WHITE);
+  gfx_FillRectangle_NoClip(x, y, BUTTONS_BOARD_CELL_WIDTH, BUTTONS_BOARD_CELL_HEIGHT);
+  gfx_SetColor(background_color);
+  gfx_FillRectangle_NoClip(x + 1, y + 1, BUTTONS_BOARD_CELL_WIDTH - 2, BUTTONS_BOARD_CELL_HEIGHT - 2);
+  gfx_SetColor(is_pressed ? COLOR_BLUE : COLOR_LIGHT_GRAY);
+  gfx_Rectangle_NoClip(x + 1, y + 1, BUTTONS_BOARD_CELL_WIDTH - 2, BUTTONS_BOARD_CELL_HEIGHT - 2);
+
+  char number[4];
+  sprintf(number, "%u", (unsigned)(index + 1));
+  gfx_SetTextBGColor(background_color);
+  gfx_SetTextFGColor(is_pressed ? COLOR_WHITE : COLOR_BLUE);
+  draw_text_horizontal(x + 3, y + 6, number);
+
+  gfx_SetTextFGColor(is_pressed ? COLOR_WHITE : COLOR_BLACK);
+  draw_text_horizontal(x + 3 + gfx_GetStringWidth(number) + 3, y + 6, key->label);
+
+  if (blit) {
+    gfx_BlitRectangle(gfx_buffer, x, y, BUTTONS_BOARD_CELL_WIDTH, BUTTONS_BOARD_CELL_HEIGHT);
+  }
+}
+
 void orchid_graphics_draw_buttons_board_screen(void) {
-  // TODO:
+  gfx_FillScreen(COLOR_WHITE);
+
+  // Title
+  gfx_SetColor(COLOR_BLACK);
+  gfx_SetTextFGColor(COLOR_WHITE);
+  gfx_SetTextBGColor(COLOR_BLACK);
+  gfx_FillRectangle_NoClip(0, 0, 320, 32);
+  draw_text_horizontal_centered(12, "Buttons Board");
+
+  // The keypad, each key with the number of the button it presses.
+  for (uint8_t i = 0; i < ORCHID_BUTTONS_BOARD_KEY_COUNT; i++) {
+    draw_buttons_board_key(i, false, false);
+  }
+
+  // on isn't a button: it quits.
+  gfx_SetTextFGColor(COLOR_MID_GRAY);
+  gfx_SetTextBGColor(COLOR_WHITE);
+  draw_text_horizontal(4, BUTTONS_BOARD_GRID_TOP + 9 * BUTTONS_BOARD_CELL_HEIGHT + 6, "on=quit");
+
+  gfx_SwapDraw();
 }
 
 void orchid_graphics_menu_screen_update_selection(orchid_device_type_t last_hovered_device,
@@ -492,6 +544,10 @@ void orchid_graphics_keyboard_screen_update_keyboard_mode(uint8_t keyboard_mode)
 
 void orchid_graphics_mouse_screen_update_controls(bool fast, bool left_click, bool right_click) {
   draw_mouse_bar(fast, left_click, right_click, true);
+}
+
+void orchid_graphics_buttons_board_screen_update_key(uint8_t index, bool is_pressed) {
+  draw_buttons_board_key(index, is_pressed, true);
 }
 
 void orchid_graphics_controller_screen_update_axis_intensity(uint8_t intensity) {

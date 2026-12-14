@@ -13,7 +13,7 @@ Contributors: Peter Lilley and Eric Butcher
 | Keyboard / Mouse | Working. Switch between the two at any time. |
 | DualShock 4 controller | Working. Appears to the computer as a Sony DualShock 4 (made for Windows), so games and Steam can recognize it. No rumble, light bar or motion sensors. |
 | Logitech F310 controller | Working. Appears to the computer as a Logitech Gamepad F310 with its switch set to D (DirectInput): a plain HID gamepad with digital triggers. |
-| Buttons Board | Not yet implemented. |
+| Buttons Board | Working. A plain HID gamepad with 49 buttons, one for each key. |
 
 ## Controls
 
@@ -90,6 +90,26 @@ The same layout as the DualShock 4, with the F310's names. Its triggers are butt
 | math / x² | Start / Back |
 
 ![The Logitech F310 key map screen: the same calculator key layout as the DualShock 4 screen, labelled with F310 button names](images/screenshots/f310.png)
+
+### Buttons Board
+
+Every key but **on** is its own button, numbered row by row from the top left of the keypad to the bottom right. The arrow keys stay together, after del. The screen shows the keypad with each key's button number, and highlights the keys being pressed.
+
+![The Buttons Board screen: a grid laid out like the calculator's keypad, each cell showing a button number in blue and the key's name, from 1 y= at the top left to 49 enter at the bottom right, with on=quit in the bottom left corner](images/screenshots/buttons.png)
+
+| Keys | Buttons |
+|---|---|
+| y=, window, zoom, trace, graph | 1–5 |
+| 2nd, mode, del | 6–8 |
+| Up, left, right, down | 9–12 |
+| alpha, X,T,θ,n, stat | 13–15 |
+| math, apps, prgm, vars, clear | 16–20 |
+| x⁻¹, sin, cos, tan, ^ | 21–25 |
+| x², `,`, (, ), ÷ | 26–30 |
+| log, 7, 8, 9, × | 31–35 |
+| ln, 4, 5, 6, − | 36–40 |
+| sto→, 1, 2, 3, + | 41–45 |
+| 0, ., (−), enter | 46–49 |
 
 ## Building
 

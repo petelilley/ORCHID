@@ -66,6 +66,12 @@ void orchid_graphics_keyboard_screen_update_keyboard_mode(uint8_t keyboard_mode)
 void orchid_graphics_mouse_screen_update_controls(bool fast, bool left_click, bool right_click);
 
 /**
+ * Shows whether a key is pressed on the buttons board screen. The index is the key's in
+ * orchid_buttons_board_keys (its button number less 1).
+ */
+void orchid_graphics_buttons_board_screen_update_key(uint8_t index, bool is_pressed);
+
+/**
  * Updates which axis intensity tab is selected on a controller screen (DualShock 4 or F310).
  */
 void orchid_graphics_controller_screen_update_axis_intensity(uint8_t intensity);
