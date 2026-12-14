@@ -1,0 +1,10 @@
+#pragma once
+
+typedef enum {
+  ORCHID_KEYBOARD,
+  ORCHID_MOUSE,
+  ORCHID_DUALSHOCK4_CONTROLLER,
+  ORCHID_XBOXONE_CONTROLLER,
+  ORCHID_BUTTONS_BOARD,
+} orchid_device_type_t;
+

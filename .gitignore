@@ -52,9 +52,13 @@ Module.symvers
 Mkfile.old
 dkms.conf
 
-# Makefile generated build directories
+# Build files
 obj/
 bin/
+src/gfx/*.c
+src/gfx/*.h
+src/gfx/*.8xv
+convimg.yaml.lst
 
 # VSCode
 .vscode/
